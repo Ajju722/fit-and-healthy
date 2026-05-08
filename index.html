@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fit & Healthy food</title>
+    <meta name="description" content="Order fresh, healthy meals directly to your door. Fuel your body right!">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+    <div id="splash-screen">
+        <img src="front1.jpg" alt="Welcome to Fit & Healthy">
+    </div>
+    <header class="navbar">
+        <div class="logo">
+            <span class="material-icons logo-icon">eco</span>
+            <span class="logo-text">Fit & Healthy</span>
+        </div>
+        <nav>
+            <div id="auth-buttons">
+                <button class="btn-secondary" onclick="app.showAuthModal('signin')">Log In</button>
+                <button class="btn-primary" onclick="app.showAuthModal('signup')">Register</button>
+            </div>
+            <div id="user-profile" class="hidden" style="position: relative;">
+                <div class="user-menu-btn" onclick="app.toggleMenu()">
+                    <span id="user-name">Welcome!</span>
+                    <span class="material-icons">menu</span>
+                </div>
+                <div id="dropdown-menu" class="dropdown-menu hidden glass-card">
+                    <button class="dropdown-item" onclick="app.showProfile()"><span class="material-icons">person</span> Account Details</button>
+                    <button class="dropdown-item" onclick="app.showAddressDetails()"><span class="material-icons">location_on</span> Address Details</button>
+                    <button class="dropdown-item" onclick="app.showOrderHistory()"><span class="material-icons">receipt_long</span> Past Orders</button>
+                    <div style="border-top: 1px solid var(--glass-border); margin: 0.5rem 0;"></div>
+                    <button class="dropdown-item text-danger" onclick="app.logout()"><span class="material-icons">logout</span> Logout</button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="hero-view" class="section hero-bg">
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <h1 class="gradient-text text-shadow">FUEL YOUR BODY RIGHT ⚡</h1>
+                <p class="text-glow">Eat Fresh, Live Healthy 😋<br>Get 20% off on your first order.</p>
+                <div class="hero-actions">
+                    <button class="btn-primary large-btn" onclick="app.startOrder()">Order Now</button>
+                </div>
+            </div>
+            <div class="hero-badges">
+                <div class="glass-card decor-card-inline">100% Organic</div>
+                <div class="glass-card decor-card-inline">Fast Delivery</div>
+            </div>
+        </section>
+
+        <!-- Auth Modal -->
+        <div id="auth-modal" class="modal-overlay hidden">
+            <div class="modal-content glass-card">
+                <button class="close-btn" onclick="app.closeModal()">&times;</button>
+                <h2 id="modal-title">Log In</h2>
+                <form id="auth-form">
+                    <div class="form-group" id="name-group" class="hidden">
+                        <label for="name-input">Full Name</label>
+                        <input type="text" id="name-input" placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" placeholder="email@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn-primary full-width" id="submit-btn">Continue</button>
+                    <p class="auth-switch" id="auth-switch-text">
+                        Don't have an account? <span class="link-text" onclick="app.showAuthModal('signup')">Register</span>
+                    </p>
+                </form>
+            </div>
+        </div>
+
+        <!-- Delivery Popup Modal -->
+        <div id="delivery-modal" class="modal-overlay hidden">
+            <div class="modal-content glass-card" style="text-align: center; padding: 3rem 2rem;">
+                <span class="material-icons" style="font-size: 4rem; color: var(--primary); margin-bottom: 1rem;">restaurant_menu</span>
+                <h2 style="font-size: 2rem; margin-bottom: 1.5rem; color: var(--text);">Enjoy your healthy and tasty meal ! 😋</h2>
+                <button class="btn-primary full-width large-btn" style="margin-top: 1rem;" onclick="app.closeDeliveryModal()">Let's Recharge ⚡</button>
+            </div>
+        </div>
+
+        <!-- Customer Dashboard / Category List -->
+        <section id="customer-dashboard" class="section dashboard-bg hidden">
+            <div class="dashboard-header">
+                <h2>Our Menu Categories</h2>
+                <p>Choose from our fresh and healthy options</p>
+            </div>
+            <div class="category-grid" id="category-grid">
+                <!-- Categories will be rendered here -->
+            </div>
+        </section>
+
+        <!-- Menu View (Items within a category) -->
+        <section id="menu-view" class="section dashboard-bg hidden">
+            <div class="dashboard-header flex-header">
+                <div>
+                    <button class="btn-link" onclick="app.showView('customer-dashboard')">← Back to Categories</button>
+                    <h2 id="menu-category-name">Menu</h2>
+                </div>
+                <button class="btn-primary cart-btn" onclick="app.viewCart()">
+                    <span class="material-icons">shopping_cart</span>
+                    <span id="cart-count">0</span>
+                </button>
+            </div>
+            <div class="menu-items-grid glass-card" id="menu-items-container">
+                <!-- Items rendered here -->
+            </div>
+        </section>
+
+        <!-- Cart / Order Page -->
+        <section id="checkout-view" class="section dashboard-bg hidden">
+            <div class="dashboard-header">
+                <button class="btn-link" onclick="app.showView('menu-view')">← Back to Menu</button>
+                <h2>Your Order</h2>
+                <p>Review items and enter delivery details</p>
+            </div>
+            
+            <div class="checkout-layout">
+                <!-- Cart Items -->
+                <div class="glass-card cart-summary">
+                    <h3>Cart Items</h3>
+                    <div id="cart-items-list">
+                        <!-- Cart items rendered here -->
+                    </div>
+                    <div class="cart-total">
+                        <span>Total:</span>
+                        <strong id="cart-total-amount">$0.00</strong>
+                    </div>
+                </div>
+
+                <!-- Checkout Form -->
+                <div class="glass-card checkout-form-container">
+                    <h3>Delivery Details</h3>
+                    <form id="checkout-form" onsubmit="app.handleOrderSubmit(event)">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="checkout-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="tel" id="checkout-phone" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Delivery Address</label>
+                            <textarea id="checkout-address" rows="3" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Payment Method</label>
+                            <select id="payment-method" required style="width: 100%; padding: 0.75rem; border-radius: 0.75rem; border: 1px solid var(--glass-border); background: var(--surface); color: var(--text);">
+                                <option value="Card">Credit/Debit Card</option>
+                                <option value="COD">Cash on Delivery</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-primary full-width large-btn">Place Order</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Order Tracking View -->
+        <section id="track-order-view" class="section dashboard-bg hidden">
+            <div class="dashboard-header">
+                <button class="btn-link" onclick="app.showOrderHistory()">View Past Orders →</button>
+                <h2>Track Your Order</h2>
+                <p id="track-order-id">Order #FH-1001</p>
+            </div>
+            <div class="glass-card tracking-container">
+                <div class="tracking-status">
+                    <div class="status-step active" id="step-placed">
+                        <div class="status-icon"><span class="material-icons">receipt</span></div>
+                        <div class="status-text">Order Placed</div>
+                    </div>
+                    <div class="status-step" id="step-preparing">
+                        <div class="status-icon"><span class="material-icons">restaurant</span></div>
+                        <div class="status-text">Preparing Food</div>
+                    </div>
+                    <div class="status-step" id="step-delivery">
+                        <div class="status-icon"><span class="material-icons">local_shipping</span></div>
+                        <div class="status-text">Out for Delivery</div>
+                    </div>
+                    <div class="status-step" id="step-arrived">
+                        <div class="status-icon"><span class="material-icons">home</span></div>
+                        <div class="status-text">Delivered</div>
+                    </div>
+                </div>
+                <div class="estimated-time">
+                    <span>Estimated Delivery:</span>
+                    <strong id="eta-time">30 - 40 mins</strong>
+                </div>
+                <button class="btn-primary full-width" style="margin-top: 2rem;" onclick="app.simulateTracking()">Simulate Tracking Status</button>
+            </div>
+        </section>
+
+        <!-- Order History View (Past order details) -->
+        <section id="order-history-view" class="section dashboard-bg hidden">
+            <div class="dashboard-header">
+                <button class="btn-link" onclick="app.showView('customer-dashboard')">← Back to Home</button>
+                <h2>Past Orders</h2>
+                <p>Your previous healthy meals</p>
+            </div>
+            <div class="glass-card">
+                <div id="order-history-list">
+                    <!-- Past orders rendered here -->
+                    <p class="text-muted">No orders yet. Fuel your body right today!</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Profile View -->
+        <section id="profile-view" class="section dashboard-bg hidden">
+            <div class="dashboard-header">
+                <button class="btn-link" onclick="app.showView('customer-dashboard')">← Back to Home</button>
+                <h2>My Profile</h2>
+            </div>
+            <div class="glass-card profile-container" style="max-width: 600px; margin: 0 auto;">
+                <div class="profile-info">
+                    <div class="avatar"><span class="material-icons" style="font-size: 4rem; color: var(--primary);">account_circle</span></div>
+                    <h3 id="profile-name-display">John Doe</h3>
+                    <p id="profile-email-display" class="text-muted">john@example.com</p>
+                </div>
+                <div class="profile-stats">
+                    <div class="stat-box">
+                        <strong id="stat-orders">0</strong>
+                        <span>Total Orders</span>
+                    </div>
+                    <div class="stat-box">
+                        <strong>Healthy</strong>
+                        <span>Status</span>
+                    </div>
+                </div>
+                <button class="btn-secondary full-width" onclick="app.showOrderHistory()">View Past Orders</button>
+            </div>
+        </section>
+
+        <!-- Address Details View -->
+        <section id="address-view" class="section dashboard-bg hidden">
+            <div class="dashboard-header">
+                <button class="btn-link" onclick="app.showView('customer-dashboard')">← Back to Home</button>
+                <h2>Address Details</h2>
+                <p>Manage your delivery addresses</p>
+            </div>
+            <div class="glass-card" style="max-width: 600px; margin: 0 auto;">
+                <div style="padding: 1.5rem; border: 1px solid var(--glass-border); border-radius: 1rem; margin-bottom: 1rem;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <strong>Home</strong>
+                        <span class="material-icons" style="color: var(--primary);">check_circle</span>
+                    </div>
+                    <p class="text-muted" id="saved-address">No address saved yet. It will be saved when you place an order.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 Fit & Healthy. Eat Fresh, Live Healthy.</p>
+        <p>By - Prerna</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
